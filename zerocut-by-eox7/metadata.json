@@ -1,0 +1,6 @@
+{
+  "name": "CineForja — Editor de Video Nativo C11 y HTML",
+  "description": "Editor profesional de video sin dependencias web con motor nativo en C11 para Linux e interfaz HTML autocontenida: animación de PNG con trazado de recorridos Bézier, fondos animados, VFX, transiciones, audio multipista con mejora de voz y sincronización labial, y exportación 4K 10 bits HDR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

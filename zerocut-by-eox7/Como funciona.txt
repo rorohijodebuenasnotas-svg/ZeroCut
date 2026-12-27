@@ -1,0 +1,490 @@
+===============================================================================
+ZEROCUT — By EOX7 2027® — GUIA COMPLETA PARA IA Y USUARIO (Como funciona.txt)
+Motor nativo C11 para Linux y Android + Interfaz HTML5 autocontenida (0 deps web)
+Exportacion 1:1 Canvas -> C11 -> FFmpeg GPU (Intel Arc, AMD, NVIDIA y Android MediaCodec)
+Whisper local dual (whisper.cpp y Python) configurable desde Ajustes
+===============================================================================
+
+1. RESUMEN DEL EDITOR
+---------------------
+- Cada proyecto nuevo empieza COMPLETAMENTE VACIO (sin clips, sin audio, sin texto).
+- 32 fondos animados integrados (por defecto blanco y negro #000000 / #ffffff)
+  con filtro de busqueda y paletas rapidas (B/N, Cian, Magenta, Dorado, Verde, Rojo).
+- Barra superior con boton "Ajustes" (unico lugar para configurar Whisper local,
+  Proxy de vista previa, iman magnetico y autoguardado/recuperacion).
+- Pestana izquierda "Material" separada en: Video / Imagen / Audio.
+- Pestana izquierda "Texto" y derecha "Texto": estudio completo de titulos con
+  12 tipografias offline, 14 estilos/presets, 10 fondos/cajas (solida, redondeada,
+  pill, borde, cinta, etiqueta inclinada, burbuja chat, neon, tarjeta sombra dura),
+  relleno solido o degradado, trazo, sombra, brillo, maquina de escribir,
+  animaciones de entrada/salida y compatibilidad con las 48 animaciones continuas.
+- Pestana izquierda "Stickers": sube capturas de TikTok o WhatsApp (o pega con
+  Ctrl+V) y ZeroCut detecta y recorta automaticamente cada sticker quitando el
+  fondo (PNG transparente) en una galeria local persistente; clic para anadirlo
+  al video o descargarlo en PNG.
+- Pestana izquierda "Marcos": 16 marcos animados integrados (personalizables en
+  color principal/secundario, grosor, opacidad y redondeo) + creador de marco a
+  partir de imagen (modo "Ventana" rectangular o "Auto" desde el centro / PNG
+  transparente) con vista previa en vivo, guardado local persistente, aplicacion
+  inmediata y descarga en PNG.
+- Interfaz adaptativa para tablets (<= 1120px) y moviles (<= 768px): barra de
+  navegacion inferior tactil (Monitor | Crear | Ajustar | Tiempo), controles
+  ampliados y manipulacion tactil fluida en el lienzo.
+- Barras de pestanas con deslizador horizontal (rueda del raton o barra de scroll)
+  para que ninguna pestana como "Transic." quede cortada.
+- Pestana izquierda "Subtitulos": subtitulos automaticos con Whisper local dual
+  (usa la configuracion de Ajustes), importar SRT/VTT, exportar SRT,
+  48 ESTILOS DE SUBTITULOS, timestamps por palabra (karaoke real) y
+  12 ANIMACIONES DE ENTRADA + 12 DE SALIDA (globales o por linea).
+- Pestana izquierda "Audio IA": extraer audio desde un clip de video, fade in/out
+  arrastrable con curva SVG, auto-ducking bajo voz, deteccion de beats (golpes
+  de ritmo en la linea de tiempo) y 8 SFX sintetizados offline (Web Audio API).
+- Pestana derecha "Capa": posicion, escala, rotacion, seguir track de movimiento
+  (followTrackId), velocidad global o por tramos (x0.01 a x30) con curvas suaves.
+- Pestana derecha "Anim/Fondo": 48 ANIMACIONES PARA PNG/JPG/VTuber + QUITAR
+  FONDO A PNG / JPG / WebP (no destructivo, mediana 5x5 anti-ruido JPG, modo
+  Chroma magenta para VTuber, presets rapidos de 1 clic y descarga PNG) +
+  CHROMA KEY EN TIEMPO REAL PARA VIDEO (con gotero en lienzo).
+- Pestana derecha "Mascara": mascaras geometricas (rect, circulo, lineal, espejo,
+  rombo, suavizado, invertir), modo Pluma interactivo (vertices editables en
+  el lienzo) y Motion Tracker por pixel (SAD 15x15 template matching).
+- Pestana derecha "VFX": 48 EFECTOS VISUALES (presets) + 20 controles finos.
+- Pestana derecha "Transic.": 60 TRANSICIONES ANIMADAS de entrada y salida con
+  vista previa en vivo al hacer clic o con el boton "Probar animacion".
+- Linea de tiempo profesional: iman magnetico (cabezal, bordes de clips y beats),
+  multi-seleccion con Shift+clic (arrastre y borrado en grupo), tiras de
+  miniaturas en videos, envolventes SVG de audio y mini-curvas SVG de velocidad.
+- Exportacion 1:1 HTML5 -> C11 -> FFmpeg GPU: cada fotograma se renderiza en el
+  canvas (incluyendo mascaras, chroma video, rutas, VFX, transiciones y
+  subtitulos), se mezcla el audio en WAV y se envia al servidor C11 para codificar
+  con GPU (Intel Arc / AMD Radeon / NVIDIA NVENC / CPU), con barra de progreso
+  real, interpolacion de camara lenta (smoothSlowMo) y boton Cancelar.
+- Aceleracion GPU en Linux:
+  * TODAS las Intel Arc: A310, A380, A580, A750, A770, A350M-A770M (Alchemist),
+    B570, B580 (Battlemage), Arc Pro (A40/A50/A60/B50/B60) e iGPU Core Ultra (Arc).
+  * AMD Radeon: RX 500, RX 5000 (RDNA), RX 6000 (RDNA2), RX 7000 (RDNA3),
+    RX 9000 (RDNA4) y APUs Ryzen integradas (Mesa radeonsi VAAPI y AMF opcional).
+  * NVIDIA GeForce / RTX / GTX / Quadro: NVENC por hardware (hevc_nvenc,
+    av1_nvenc en RTX 40/50 y h264_nvenc) con drivers propietarios NVIDIA.
+  * Android / Termux (MediaCodec por hardware, autodeteccion de SoC):
+    - Qualcomm Snapdragon (Adreno / Venus)
+    - MediaTek Dimensity / Helio (Mali / Immortalis / VCU)
+    - Unisoc Tiger / Spreadtrum (PowerVR / Mali)
+    - Huawei HiSilicon Kirin (HarmonyOS / EMUI)
+    - Samsung Exynos (Xclipse / Mali)
+    - Google Tensor (Pixel)
+    - Rockchip / Allwinner / AMLogic y Android generico (MediaCodec)
+  * Deteccion automatica de nodos /dev/dri/renderD128..135 y vendor PCI
+    (0x8086 Intel / 0x1002 AMD / 0x10de NVIDIA) o propiedades getprop en Android.
+- Neural Engine (estilo Pinguino-azul) con bloqueo estricto por hardware minimo:
+  * Incluye Reescalado Neural (XeSS-style: Ultra Quality 1.3x a Ultra Performance 3.0x),
+    Frame Generation (compensacion bidireccional), Flujo Optico (macrobloques 8x8 SAD)
+    y Denoise Neural bilateral preservando bordes.
+  * Android minimo: Snapdragon 8 (865/870/888/8 Gen 1-3/8s Gen 3/8 Elite) o MediaTek
+    equivalente (Dimensity 8100/8200/8300/8400/9000/9200/9300/9400).
+  * PC minimo: 4 GB de VRAM (4096 MB) y 12 GB de RAM (12288 MB).
+  * En equipos por debajo del minimo las funciones neurales (incluida la interpolacion
+    optica al exportar) quedan bloqueadas automaticamente.
+
+2. COMANDOS LINUX Y ANDROID (INTEL ARC / AMD / NVIDIA / MEDIACODEC / WHISPER)
+-----------------------------------------------------------------------------
+# A) Drivers Intel Arc (todas las series) en Debian/Ubuntu:
+sudo apt update
+sudo apt install intel-media-va-driver-non-free vainfo libvpl2 ffmpeg zenity
+sudo usermod -aG render,video $USER
+LIBVA_DRIVER_NAME=iHD vainfo --display drm --device /dev/dri/renderD128
+
+# B) Drivers AMD Radeon (RX / RDNA / APU Ryzen) en Debian/Ubuntu:
+sudo apt update
+sudo apt install mesa-va-drivers vainfo firmware-amd-graphics ffmpeg zenity
+sudo usermod -aG render,video $USER
+LIBVA_DRIVER_NAME=radeonsi vainfo --display drm --device /dev/dri/renderD128
+
+# C) Drivers NVIDIA (GeForce / RTX / Quadro — NVENC) en Debian/Ubuntu:
+sudo apt update
+sudo apt install nvidia-driver ffmpeg zenity
+nvidia-smi
+ffmpeg -encoders | grep nvenc
+
+# D) Android (Termux — Snapdragon / MediaTek / Unisoc / Huawei Kirin / Exynos / Tensor / Rockchip):
+pkg update && pkg install clang make ffmpeg
+ffmpeg -hide_banner -encoders | grep mediacodec
+bash native/compilar_y_ejecutar.sh --check-gpu
+bash native/compilar_y_ejecutar.sh 8080
+
+# E) Whisper local (elige UNO en el boton "Ajustes" de la barra superior):
+#   Opcion 1 — whisper.cpp:
+#     Indica el ejecutable (ej. /usr/local/bin/whisper-cli o main) y tu modelo
+#     GGML .bin (ej. /home/usuario/modelos/ggml-base.bin o ggml-large-v3.bin).
+#   Opcion 2 — Python (faster-whisper u openai-whisper):
+#     Indica el interprete python (ej. /home/usuario/venv/bin/python3),
+#     la libreria (faster-whisper / openai-whisper) y la ruta o nombre del modelo
+#     (ej. base, small, medium, large-v3 o carpeta local).
+#   Usa el boton "Probar Whisper" dentro de Ajustes para verificar rutas antes de
+#   transcribir.
+
+# Compilar y detectar todas tus GPUs Intel Arc / AMD Radeon / NVIDIA:
+bash native/compilar_y_ejecutar.sh --check-gpu
+
+# Compilar y ejecutar prueba completa (desde la carpeta raiz):
+bash native/compilar_y_ejecutar.sh --test
+
+# Compilar y levantar el servidor local en http://127.0.0.1:8080/ :
+bash native/compilar_y_ejecutar.sh 8080
+
+# Exportar directo por terminal (auto-detecta Intel Arc, AMD Radeon o NVIDIA):
+./native/cineforja --export proyecto.cfj /home/usuario/Videos/salida_4k.mp4 \
+  --codec hevc10 --hdr pq --gpu auto --device /dev/dri/renderD128
+
+# Ejemplo forzado en NVIDIA NVENC:
+./native/cineforja --export proyecto.cfj /home/usuario/Videos/salida_nvenc.mp4 \
+  --codec hevc10 --hdr pq --gpu nvidia-nvenc
+
+# Backends GPU / SoC:
+#   --gpu auto               -> Auto-detecta Linux (Intel/AMD/NVIDIA) o Android (MediaCodec) -> CPU
+#   --gpu arc-vaapi          -> Intel Arc (todas) via VAAPI (LIBVA_DRIVER_NAME=iHD)
+#   --gpu arc-qsv            -> Intel Arc (todas) via QSV / oneVPL
+#   --gpu amd-vaapi          -> AMD Radeon via VAAPI (LIBVA_DRIVER_NAME=radeonsi)
+#   --gpu amd-amf            -> AMD Radeon via AMF (hevc_amf / av1_amf / h264_amf si existe)
+#   --gpu nvidia-nvenc       -> NVIDIA GeForce / RTX / Quadro via NVENC (hevc_nvenc / av1_nvenc / h264_nvenc)
+#   --gpu android-snapdragon -> Android Qualcomm Snapdragon (MediaCodec)
+#   --gpu android-mediatek   -> Android MediaTek Dimensity / Helio (MediaCodec)
+#   --gpu android-unisoc     -> Android Unisoc Tiger / Spreadtrum (MediaCodec)
+#   --gpu android-kirin      -> Android / HarmonyOS Huawei HiSilicon Kirin (MediaCodec)
+#   --gpu android-exynos     -> Android Samsung Exynos (MediaCodec)
+#   --gpu android-tensor     -> Android Google Tensor / Pixel (MediaCodec)
+#   --gpu android-rockchip   -> Android Rockchip / Allwinner / AMLogic (MediaCodec)
+#   --gpu android-mediacodec -> Android generico (MediaCodec / Termux)
+#   --gpu cpu                -> Software CPU (libx265 / libsvtav1 / libx264)
+# Codecs: --codec hevc10 | av1 | h264 | prores10
+# Multi-GPU Linux: --device /dev/dri/renderD128 | renderD129 | Android: --device mediacodec
+
+3. ATAJOS Y FLUJOS EN PANTALLA (ESTILO CAPCUT / PRO)
+----------------------------------------------------
+- Ajustes (barra superior): Whisper dual, selector Proxy (1x / 0.5x / 0.25x),
+  iman magnetico y autoguardado con banner de recuperacion en el Hub inicial.
+- Controles en el lienzo: clic para seleccionar, arrastrar para mover (con guias
+  magneticas), 4 esquinas para escalar proporcionalmente, circulo superior para
+  rotar (Shift = pasos de 15 deg), doble clic para centrar y reiniciar rotacion.
+- Pluma Mascara: activa "Pluma" en la barra de herramientas o en la pestana
+  "Mascara". Haz clic para anadir vertices, arrastra nodos para moldear, pulsa
+  Esc o Enter para salir.
+- Gotero Chroma Key: funciona tanto en imagenes PNG como en clips de VIDEO.
+- Motion Tracker por pixel: en la pestana "Mascara" de un video, pulsa "Elegir
+  punto", haz clic sobre el objeto en el lienzo y ejecuta el rastreo. Luego
+  asigna el track resultante a cualquier PNG/texto/clip en Capa -> "Seguir track".
+- Linea de tiempo:
+  * Shift+clic para seleccionar multiples clips y moverlos o borrarlos juntos.
+  * Boton "Iman" para activar/desactivar ajuste magnetico a cabezal, bordes y beats.
+  * Boton "Detectar beats" para marcar golpes de ritmo verticales.
+  * En pistas de audio, arrastra los manejadores de Fade In / Fade Out.
+  * En bloques de velocidad, elige la curva (linear, easeIn, easeOut, sCurve, punch).
+  * Pistas dinamicas (+ Pista o boton + en PISTAS) hasta 20 capas; elimina pistas extra vacias con x.
+  * Los nombres de las pistas y la cuadricula se desplazan juntos verticalmente y las cabeceras quedan fijas al mover horizontalmente.
+  * La duracion del video no es fija: se calcula automaticamente por los clips, audios y subtítulos de la linea de tiempo (solo lectura arriba y en la barra).
+  * Subir archivos en "Material" solo los guarda en la biblioteca; arrastralos a cualquier pista/lienzo o pulsa "+ Anadir" para insertarlos.
+  * Los videos, imagenes, textos y stickers buscan automaticamente una pista libre (crean una nueva si todas estan ocupadas).
+  * Arrastra clips verticalmente entre pistas en la linea de tiempo (o usa "Pista / Capa" en el panel derecho).
+  * Arrastra videos, imagenes, audios, stickers o archivos del sistema directo a cualquier pista o al lienzo.
+
+4. COMO CONTROLA LA IA TODO EL EDITOR (HTML5 / JSON)
+----------------------------------------------------
+Hay 3 formas de controlar ZeroCut desde una IA:
+  A) Pegar un comando JSON en el panel "IA HTML" dentro del editor.
+  B) Ejecutar JavaScript con window.ZeroCutAPI (alias de window.CineForjaAPI v4.0.0).
+  C) Enviar POST http://127.0.0.1:8080/api/command al servidor nativo C11.
+
+Para consultar todos los IDs dinamicamente en cualquier momento:
+  {"op":"list_catalog"}
+  o en JS: window.ZeroCutAPI.getCatalogs()
+
+5. REFERENCIA COMPLETA DE COMANDOS JSON
+---------------------------------------
+--- PROYECTO, FORMATO, HDR, FONDO, GPU Y PROXY ---
+{"op":"clear_project"}
+{"op":"set_format","format":"9:16"}        // 16:9 | 9:16 | 1:1 | 4:5 | 21:9 | 4:3
+{"op":"set_hdr","mode":"pq"}               // pq | hlg | sdr
+{"op":"set_gpu","backend":"arc-vaapi","device":"/dev/dri/renderD128"}
+{"op":"set_proxy","scale":0.5}             // 1 | 0.5 | 0.25
+{"op":"set_duration","duration":20}          // La duracion del video la define SOLO la linea de tiempo
+{"op":"set_bg","preset":2,"colorA":"#000000","colorB":"#ffffff","speed":1.0,"intensity":1.0}
+{"op":"add_bg_clip","preset":5,"start":6,"end":10,"colorA":"#000000","colorB":"#00e5ff"}
+{"op":"clear_bg_clips"}
+{"op":"set_frame","preset":"neonPulse","colorA":"#00e5ff","colorB":"#ff2ea6","size":1.0,"opacity":1.0,"radius":0.04}
+{"op":"add_frame_clip","preset":"cineBars","start":5,"end":9}
+{"op":"clear_frame_clips"}
+{"op":"set_track_mute","track":"audio","muted":true} // track: 1..20 | "audio"
+{"op":"add_track"}                           // Crea una nueva pista de video/capa (hasta 20)
+{"op":"remove_track","track":4}              // Elimina una pista vacia (mantiene minimo 3)
+{"op":"get_hardware"}                        // Devuelve GPU/SoC, VRAM, RAM y estado neuralAllowed
+{"op":"set_neural","preset":"quality","sharpness":0.6,"frameGen":true,"denoise":false}
+{"op":"run_neural","mode":"upscale"}         // upscale | framegen | flow | denoise (bloqueado si no cumple minimo)
+// Los fondos y marcos se manipulan como clips normales en la linea de tiempo (seleccionar,
+// arrastrar, recortar bordes, dividir con S, duplicar y eliminar) y nunca alteran la duracion del video.
+// preset: none | thinWhite | cinemaBars | roundedCard | doubleGold | neonCyber | rgbPulse |
+//   hudTech | retroVHS | polaroid | halftone | comicFrame | spotlight | scanFrame |
+//   gradientFlow | pulseCorners | o el id de un marco creado desde imagen (cf_...)
+
+--- SUBIR / RECORTAR / DIVIDIR CLIPS ---
+{"op":"add_video","name":"mi_video.mp4","start":0,"inPoint":1.5,"outPoint":6.0,"track":1}
+{"op":"add_png","name":"logo.png","start":0.5,"duration":5,"x":0.5,"y":0.5,"scale":1,"track":2,"anim":"float"}
+{"op":"trim_clip","clipId":"clip_1","start":0,"inPoint":2.0,"outPoint":7.5}
+{"op":"split_clip","clipId":"clip_1","at":3.5}
+
+--- TRAZAR RECORRIDO (RUTA BEZIER / CATMULL-ROM) ---
+{"op":"set_path","clipId":"clip_1","points":[[0.15,0.75],[0.5,0.2],[0.85,0.75]],"autoOrient":true,"loop":false,"pingPong":true,"speed":1.2,"tension":0.85,"bend":0.28,"easing":"inOut"}
+// Coordenadas normalizadas [0..1]. tension: 0..1.8 (curvatura) | bend: -0.8..0.8 (arco, funciona incluso con 2 puntos).
+// easing: linear | in | out | inOut | bounce | spring
+
+--- MASCARAS, PLUMA Y SEGUIMIENTO POR PIXEL ---
+{"op":"set_mask","clipId":"clip_1","type":"circle","x":0.5,"y":0.5,"w":0.6,"h":0.6,"feather":16,"invert":false,"rotation":0,"radius":0.08}
+{"op":"set_mask","clipId":"clip_1","type":"pen","points":[[0.2,0.2],[0.8,0.2],[0.6,0.8]],"feather":10,"invert":false}
+{"op":"follow_track","clipId":"clip_2","trackId":"trk_1"}
+// type: none | rect | circle | linear | mirror | diamond | pen
+
+--- VELOCIDAD DE CAMARA (x0.01 A x30) Y CURVAS ---
+{"op":"set_speed","clipId":"clip_1","speed":0.25}
+{"op":"add_speed_segment","clipId":"clip_1","start":1.0,"end":3.0,"speed":0.05,"curve":"sCurve"}
+{"op":"add_speed_segment","clipId":"clip_1","start":3.0,"end":5.0,"speed":12,"curve":"punch"}
+{"op":"clear_speed_segments","clipId":"clip_1"}
+// Rango speed: 0.01..30 | curve: linear | easeIn | easeOut | sCurve | punch
+
+--- AUDIO ESTUDIO (FADES, DUCKING, BEATS, SFX, LIP-SYNC) ---
+{"op":"detect_beats"}
+{"op":"set_audio_fade","index":0,"fadeIn":0.8,"fadeOut":1.2}
+{"op":"set_audio_ducking","index":1,"enabled":true,"role":"music"}
+{"op":"run_lipsync"}
+// SFX sintetizados offline disponibles en la pestana Audio IA:
+//   whoosh, pop, impact, riser, glitch, click, cineHit, ping
+
+--- TRANSICION EN UN SEGUNDO EXACTO (48 TIPOS) ---
+{"op":"add_transition","at":3.5,"type":"glitchCut","duration":0.8,"side":"cut"}
+// side: "cut" | "in" | "out"
+
+--- ANIMACIONES PARA PNG (48 TIPOS) ---
+{"op":"set_animation","clipId":"clip_2","anim":"bounce","speed":1.2,"intensity":1.0}
+
+--- QUITAR FONDO A PNG Y CHROMA KEY EN VIDEO ---
+{"op":"remove_bg","clipId":"clip_2","mode":"auto","tolerance":46,"softness":20,"erode":1,"spill":0.45,"invert":false}
+{"op":"remove_bg","clipId":"clip_2","mode":"magenta","tolerance":58,"softness":22,"erode":1,"spill":0.65}
+{"op":"remove_bg","clipId":"clip_1","mode":"green","tolerance":55,"softness":20,"spill":0.6}
+{"op":"restore_bg","clipId":"clip_2"}
+// Funciona con imagenes PNG/JPG/WebP (VTuber) y clips de video (chroma key).
+// mode: none | auto | white | black | green | blue | magenta | color | flood | lumaLight | lumaDark | saturation
+
+--- EFECTOS VISUALES / VFX (48 PRESETS + CONTROLES MANUALES) ---
+{"op":"set_vfx_preset","clipId":"clip_1","preset":"cyberNeon"}
+{"op":"set_vfx","clipId":"clip_1","hdrGain":1.5,"glow":0.6,"blur":0,"chroma":3,"glitch":0.2,"shake":0.1,"brightness":0,"contrast":1.25,"saturation":1.2,"hue":0,"sepia":0,"grayscale":0,"invert":0,"pixelate":1,"scanlines":0.3,"halftone":0,"tintColor":"#00e5ff","tintAlpha":0.2,"borderFrame":0,"vignette":0.4,"grain":0.2}
+
+--- TEXTO CON ESTILOS, FONDOS, TIPOGRAFIAS Y ANIMACIONES ---
+{"op":"add_text","text":"Hola ZeroCut","preset":"tiktokBold","start":0.5,"duration":4,"x":0.5,"y":0.5,"animIn":"pop","animOut":"fade"}
+{"op":"set_text","clipId":"txt_1","font":"impact","size":64,"boxStyle":"neonBox","fillType":"gradient","fillColor":"#fff066","gradColorB":"#ff2e2e","animIn":"typewriter"}
+// textFonts: sans | impact | black | condensed | serif | slab | mono | rounded | script | comic | palatino | retro
+// textBoxStyles: none | solid | rounded | pill | outline | banner | tape | chat | neonBox | shadowCard
+// textPresets: classic | tiktokBold | mrbeast | neonCyan | neonPink | cinemaGold | fireGrad | iceGrad | tapeLabel | chatBubble | newsRed | comicPop | hackerMono | editorialCream
+
+--- SUBTITULOS AUTOMATICOS (WHISPER DUAL), IMPORTACION SRT, 48 ESTILOS Y 12+12 ANIMACIONES ---
+{"op":"auto_subtitles"}
+{"op":"add_subtitle","start":0.5,"end":2.8,"text":"Hola mundo","animIn":"slideUp","animOut":"fade"}
+{"op":"import_srt","srt":"1\n00:00:00,500 --> 00:00:02,500\nPrimera linea\n"}
+{"op":"set_subtitle_style","preset":"karaokeGold","size":30,"y":0.86,"bgAlpha":0.75,"animIn":"pop","animOut":"fade","animInDur":0.35,"animOutDur":0.30}
+{"op":"set_subtitle_anim","animIn":"slideUp","animOut":"zoomOut","animInDur":0.35,"animOutDur":0.30}
+{"op":"set_subtitle_anim","index":0,"animIn":"bounce","animOut":"blur"}
+
+6. CATALOGO COMPLETO DE IDs (60 + 48 x 3 + 12+12 + CURVAS + MASCARAS + SFX)
+--------------------------------------------------------------------------
+[60 TRANSICIONES ANIMADAS — campo "type" en add_transition]
+dissolve, fadeBlk, fadeWht, flashHdr,
+wipeL, wipeR, wipeU, wipeD,
+wipeDiagTL, wipeDiagTR, wipeDiagBL, wipeDiagBR,
+iris, irisSoft, diamond, boxIn,
+blindsH, blindsV, splitH, splitV,
+curtain, barnDoor, checker, clock,
+radialWipe, slideL, slideR, slideU,
+slideD, pushL, pushR, zoomIn,
+zoomOut, zoomSpin, spinL, spinR,
+flipH, flipV, skewSwipe, whipPanL,
+whipPanR, glitchCut, pixelate, blurFade,
+lumaFade, ripple, strobe, bounceIn,
+elasticPop, swirlIn, pageTurn, shatterSlices,
+heartIris, starIris, diagonalBands, cinemaLetterbox,
+vhsRoll, rgbSplitSlide, cameraSnap, waveReveal
+
+[48 ANIMACIONES PARA PNG — campo "anim" en set_animation]
+float, floatDiag, levitate, breathe,
+pulse, heartbeat, waveScale, squish,
+bounce, bounceHard, hop, swing,
+pendulum, tilt, tiltDrift, wobble,
+jello, rubberBand, tada, shakeSoft,
+shakeHard, quake, spinCW, spinCCW,
+spinPulse, orbit, orbitOval, figure8,
+zigZag, spiral, driftL, driftR,
+driftU, driftD, sway, kenBurnsIn,
+kenBurnsOut, popIn, elasticIn, zoomSnap,
+slideReveal, flipYLoop, flipXLoop, glitchJitter,
+flicker, blink, stutter, cinemaFloat
+
+[48 EFECTOS VISUALES VFX — campo "preset" en set_vfx_preset]
+cinema, noir, noirHigh, vhs,
+crt, glitchRgb, cyberNeon, bloomHdr,
+softDream, vapor, sepiaOld, film16mm,
+film35mm, super8, bleach, tealOrange,
+matrix, thermal, nightVision, xray,
+invertPop, comic, duotoneBW, duotoneRed,
+duotoneCyan, duotoneGold, duotonePink, posterize4,
+posterize2, pixel8, pixel16, halftone,
+scanHeavy, chromaHeavy, prism, fog,
+overexposed, underexposed, punchy, pastel,
+muted, coldBlue, warmSunset, emerald,
+acid, radioactive, vignetteDeep, strobePulse
+
+[48 ESTILOS DE SUBTITULOS — campo "preset" en set_subtitle_style]
+classic, cinema, netflix, boldWhite,
+boldYellow, pillDark, pillLight, pillOutline,
+minimal, editorial, monoType, typewriter,
+karaokeGold, karaokeCyan, karaokePink, karaokeBW,
+neonWhite, neonCyan, neonMagenta, neonGreen,
+neonAmber, glitchRGB, vhsSub, impact,
+memeTop, bannerFull, bannerAccent, ribbonBW,
+lowerThird, lowerMinimal, barLeft, barRight,
+underline, doubleLine, brackets, quotes,
+skewBold, boxInvert, boxGlass, gradientFire,
+gradientIce, gradientMono, shadowHard, shadowDeep,
+outlineThick, wordHighlight, docuSerif, newsTicker
+
+[12 ANIMACIONES DE ENTRADA — campo "animIn"]
+none, fade, slideUp, slideDown, slideLeft, slideRight,
+pop, zoomIn, bounce, flipX, rotateIn, blur, glitch
+
+[12 ANIMACIONES DE SALIDA — campo "animOut"]
+none, fade, slideUp, slideDown, slideLeft, slideRight,
+pop, zoomOut, bounce, flipX, rotateOut, blur, glitch
+
+[5 CURVAS DE VELOCIDAD — campo "curve" en add_speed_segment]
+linear, easeIn, easeOut, sCurve, punch
+
+[7 TIPOS DE MASCARA — campo "type" en set_mask]
+none, rect, circle, linear, mirror, diamond, pen
+
+[8 SFX SINTETIZADOS OFFLINE (Audio IA)]
+whoosh, pop, impact, riser, glitch, click, cineHit, ping
+
+[BACKENDS GPU / SoC — campo "backend" en set_gpu o --gpu en CLI]
+auto               -> Auto-detecta Linux (Intel/AMD/NVIDIA) o Android (MediaCodec)
+arc-vaapi          -> Todas las Intel Arc (A/B/Pro/Core Ultra) por VAAPI (iHD)
+arc-qsv            -> Todas las Intel Arc por QSV / oneVPL
+amd-vaapi          -> AMD Radeon (RX 500..9000 / RDNA / APU) por VAAPI (Mesa radeonsi)
+amd-amf            -> AMD Radeon por AMF (av1_amf / hevc_amf / h264_amf)
+nvidia-nvenc       -> NVIDIA GeForce / RTX / Quadro por NVENC (hevc_nvenc / av1_nvenc / h264_nvenc)
+android-snapdragon -> Android Qualcomm Snapdragon (Adreno / Venus) via MediaCodec
+android-mediatek   -> Android MediaTek Dimensity / Helio via MediaCodec
+android-unisoc     -> Android Unisoc Tiger / Spreadtrum via MediaCodec
+android-kirin      -> Android / HarmonyOS Huawei HiSilicon Kirin via MediaCodec
+android-exynos     -> Android Samsung Exynos via MediaCodec
+android-tensor     -> Android Google Tensor (Pixel) via MediaCodec
+android-rockchip   -> Android Rockchip / Allwinner / AMLogic via MediaCodec
+android-mediacodec -> Android generico via MediaCodec
+cpu                -> Software CPU (libx265 / libsvtav1 / libx264)
+
+7. METODOS JAVASCRIPT (window.CineForjaAPI v4.0.0)
+--------------------------------------------------
+CineForjaAPI.getCatalogs()
+CineForjaAPI.getState()
+CineForjaAPI.command(jsonObj)
+CineForjaAPI.setFormat('9:16')
+CineForjaAPI.setHDR('pq')
+CineForjaAPI.setGPU('arc-vaapi', '/dev/dri/renderD128')
+CineForjaAPI.setProxy(0.5)
+CineForjaAPI.setBackground(2, '#000000', '#ffffff')
+ZeroCutAPI.setFrame('neonCyber', { colorA: '#00e5ff', colorB: '#ff2ea6', thickness: 14, opacity: 1 })
+CineForjaAPI.addVideo('mi_video.mp4', { start: 0, inPoint: 1, outPoint: 6 })
+CineForjaAPI.trimClip('clip_1', { inPoint: 1.5, outPoint: 5.5 })
+CineForjaAPI.splitAt('clip_1', 3.5)
+CineForjaAPI.addTransition({ at: 3.5, type: 'glitchCut', duration: 0.7, side: 'cut' })
+CineForjaAPI.setAnimation('clip_2', 'float', { speed: 1.2, intensity: 1.0 })
+CineForjaAPI.removeBackground('clip_2', { mode: 'auto', tolerance: 42, softness: 18, erode: 1 })
+CineForjaAPI.restoreBackground('clip_2')
+CineForjaAPI.setMask('clip_1', { type: 'circle', x: 0.5, y: 0.5, w: 0.65, h: 0.65, feather: 18 })
+CineForjaAPI.followTrack('clip_2', 'trk_1')
+CineForjaAPI.setVfxPreset('clip_1', 'cyberNeon')
+CineForjaAPI.setSubtitleStyle('karaokeGold', { size: 30, y: 0.86, bgAlpha: 0.75 })
+CineForjaAPI.setSubtitleAnim('slideUp', 'fade', { animInDur: 0.35, animOutDur: 0.30 })
+CineForjaAPI.setSpeed('clip_1', 0.5)
+CineForjaAPI.addSpeedSegment('clip_1', { start: 1.0, end: 2.5, speed: 0.05, curve: 'sCurve' })
+CineForjaAPI.clearSpeedSegments('clip_1')
+CineForjaAPI.detectBeats()
+CineForjaAPI.setAudioFade(0, { fadeIn: 0.6, fadeOut: 1.0 })
+CineForjaAPI.setAudioDucking(1, true, 'music')
+CineForjaAPI.setPath('clip_2', [[0.15,0.65],[0.5,0.2],[0.85,0.65]], { pingPong: true })
+ZeroCutAPI.addText('Titulo Viral', { preset: 'neonCyan', animIn: 'typewriter' })
+ZeroCutAPI.setText('txt_1', { font: 'serif', boxStyle: 'pill', boxColor: '#000000' })
+CineForjaAPI.addSubtitle(0.5, 2.5, 'Texto de prueba', { animIn: 'pop', animOut: 'blur' })
+CineForjaAPI.importSRT(textoSrt)
+CineForjaAPI.autoSubtitles()
+CineForjaAPI.runLipSync()
+CineForjaAPI.clearProject()
+CineForjaAPI.exportJSON()
+
+8. RECETA COMPLETA PARA QUE UNA IA EDITE UN VIDEO ENTERO
+--------------------------------------------------------
+CineForjaAPI.setFormat('9:16');
+CineForjaAPI.setHDR('pq');
+CineForjaAPI.setGPU('auto', '/dev/dri/renderD128');
+CineForjaAPI.setProxy(0.5);
+CineForjaAPI.setBackground(5, '#000000', '#ffffff');
+
+const v = CineForjaAPI.addVideo('clip_principal.mp4', { start: 0, inPoint: 1.0, outPoint: 8.0 });
+CineForjaAPI.setVfxPreset(v.id, 'cinema');
+CineForjaAPI.setMask(v.id, { type: 'rect', x: 0.5, y: 0.5, w: 0.9, h: 0.9, feather: 12, radius: 0.05 });
+CineForjaAPI.addSpeedSegment(v.id, { start: 1.0, end: 2.5, speed: 0.1, curve: 'sCurve' });
+CineForjaAPI.addSpeedSegment(v.id, { start: 2.5, end: 4.5, speed: 10, curve: 'punch' });
+CineForjaAPI.addTransition({ at: 3.5, type: 'glitchCut', duration: 0.6, side: 'cut' });
+
+CineForjaAPI.removeBackground('clip_2', { mode: 'white', tolerance: 45, softness: 18, erode: 1 });
+CineForjaAPI.setAnimation('clip_2', 'bounce', { speed: 1.1, intensity: 0.9 });
+CineForjaAPI.setPath('clip_2', [[0.15,0.7],[0.5,0.25],[0.85,0.7]], { autoOrient: false, pingPong: true });
+
+CineForjaAPI.detectBeats();
+CineForjaAPI.setAudioFade(0, { fadeIn: 0.5, fadeOut: 1.0 });
+CineForjaAPI.setAudioDucking(1, true, 'music');
+
+CineForjaAPI.addSubtitle(0.3, 3.0, 'CineForja Pro con IA');
+CineForjaAPI.setSubtitleStyle('karaokeGold', { size: 32, y: 0.84, bgAlpha: 0.78 });
+CineForjaAPI.setSubtitleAnim('slideUp', 'fade', { animInDur: 0.35, animOutDur: 0.30 });
+
+9. ENDPOINTS DEL SERVIDOR NATIVO C11 (http://127.0.0.1:8080)
+------------------------------------------------------------
+GET  /api/state              -> Estado JSON del proyecto C11
+POST /api/command            -> Ejecuta comando JSON en el motor nativo
+POST /api/pick-path          -> Selector nativo zenity/kdialog/yad (dir | save | open)
+POST /api/export             -> Exportacion directa C11 (CLI/proyecto.cfj)
+POST /api/export/audio       -> Sube pista de audio WAV mezclada para el pipe 1:1
+POST /api/export/begin       -> Inicia proceso FFmpeg image2pipe GPU (HDR/codec/slowMo)
+POST /api/export/frame       -> Envia cada frame JPEG/PNG del canvas al pipe GPU
+POST /api/export/finish      -> Cierra el pipe y finaliza el MP4/MOV en disco
+POST /api/export/cancel      -> Cancela y limpia la exportacion en curso
+POST /api/whisper/check      -> Verifica ejecutable/script y modelo Whisper local
+POST /api/whisper/transcribe -> Transcribe audio WAV subido y devuelve JSON + palabras
+GET  /api/hardware           -> Detecta hardware real (GPU/VRAM/RAM/SoC) y permiso Neural Engine
+POST /api/neural/check       -> Verifica si una funcion neural esta desbloqueada (403 si no cumple minimo)
+
+
+10. SUITE PRO Y PWA OFFLINE
+------------------------------------------------------------
+- Gestos multitactiles: pellizcar (pinch-to-zoom) en linea de tiempo,
+  escalar/rotar capas con 2 dedos en el monitor, asas tactiles ampliadas
+  en movil, vibracion haptica al acoplar al iman y boton "Cerrar hueco"
+  (Ripple Delete) en la misma pista.
+- Edicion de clip: Espejo H/V, Reversa cuadro a cuadro, Congelar fotograma
+  (genera PNG real en la pista) y Recorte libre (Crop % en 4 lados).
+- Grabador de voz en off: captura de microfono local con medidor VU en vivo
+  y creacion automatica de pista de voz en el cabezal.
+- Color Pro: Histograma RGB/Luma en vivo con alerta de clipping HDR, ruedas
+  3-way (Sombras/Medios/Luces) y LUTs 3D .cube (3 integrados + carga local).
+- Estabilizacion de video offline: analisis block-matching + suavizado +
+  zoom anti-borde desde la pestana Mascara.
+- Productividad: Copiar/Pegar estilo entre clips, Favoritos (estrella) y
+  buscador instantaneo en Fondos, Marcos, Texto y Stickers.
+- PWA instalable offline: public/manifest.webmanifest, public/sw.js e iconos
+  PNG (192, 512, maskable 512 y apple-touch-icon 180) + boton "Instalar"
+  integrado en Menu movil y Ajustes.
