@@ -1,0 +1,18 @@
+ZeroCut
+Copyright (c) 2026 EOX7 (EON & VEX7). All rights reserved.
+
+This project is developed and maintained by EOX7, the joint venture of
+EON and VEX7.
+
+Source code licensing:
+This software is made available under the PolyForm Noncommercial License,
+Version 1.0.0 (see the LICENSE file). Noncommercial use is permitted
+subject to the terms of that license; commercial use, paid tiers, or
+repackaged commercial distributions require explicit prior written
+authorization from EOX7 (EON & VEX7).
+
+Third-party components:
+Any third-party libraries, runtimes, codecs, or dependencies bundled with
+or linked against ZeroCut retain their respective licenses and copyright
+notices. Verify third-party attributions before distributing binary
+releases (such as AppImage, APK, or archive builds).
